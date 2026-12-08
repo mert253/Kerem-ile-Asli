@@ -1,0 +1,62 @@
+import { strict as assert } from 'node:assert';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { isIsfahanShah } from '../src/player/shahIdentity';
+import { getObjectives } from '../src/data/routes';
+import { assetIds } from '../src/world/assetCatalog';
+
+const hash = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const file = readFileSync('public/models/isfahan-shah.glb');
+assert.equal(file.toString('utf8', 0, 4), 'glTF');
+assert.equal(file.readUInt32LE(4), 2);
+assert.equal(file.readUInt32LE(8), file.length);
+assert.equal(file.readUInt32LE(16), 0x4e4f534a);
+assert.equal(hash('public/models/isfahan-shah.glb'),
+  'f48eb89995716366b0f6e2cef067b1e237f7b4b0b06b0ae92a81da600c943fe1',
+  'The supplied Shah GLB must remain byte-for-byte intact');
+const length = file.readUInt32LE(12);
+const gltf = JSON.parse(file.toString('utf8', 20, 20 + length));
+assert(gltf.meshes.length > 0);
+assert.equal(gltf.images.length, 3);
+assert(gltf.images.every((image: { bufferView?: number; uri?: string }) => image.bufferView !== undefined && !image.uri));
+assert(gltf.buffers.every((buffer: { uri?: string }) => !buffer.uri), 'No missing external buffers');
+assert.equal(gltf.skins?.length || 0, 0);
+assert.equal(gltf.animations?.length || 0, 0);
+assert(assetIds.includes('character-shah'));
+let shahEncounters = 0;
+for (const character of ['asli', 'kerem'] as const) for (let scene = -1; scene < 6; scene++) {
+  const state = { character, scene, step: 0 };
+  for (const objective of getObjectives(state)) {
+    if (!isIsfahanShah(state, objective.id)) continue;
+    shahEncounters++;
+    assert.equal(objective.id, 'divan');
+    assert.equal(objective.name, 'Şah, keşiş ve Sofu');
+    assert.equal(character, 'kerem');
+    assert.equal(scene, 1);
+  }
+}
+assert.equal(shahEncounters, 1, 'Only the Isfahan Shah encounter may use this model');
+for (const id of ['sofu', 'meeting', 'pasha', 'officer', 'hasene', 'apple', 'quince']) {
+  assert.equal(isIsfahanShah({ character: 'kerem', scene: 1 }, id), false);
+}
+const protectedFiles: [string, string][] = [
+  ['src/player/AsliModel.tsx', 'd0ae1ec7361a2e66fd46879c95d92c458c3ce2daf6ea924bcacde3efb78e481d'],
+  ['src/player/CharacterModel.tsx', '1f577dde969eecd152ad51dbbc76cdea92063c61db9dc3d38d091adc4a78e8ef'],
+  ['src/player/CharacterController.tsx', 'd15b8289486a2df9f74f836e3ef84ef01247cebdf67f1d8bbce7f42c04c4cb5e'],
+  ['src/player/characterIdentity.ts', 'af0c7ae330a97a27cc3d300e00c0fa2c877df5220763e2fb5de8b561c3eb0741'],
+  ['src/data/routes.ts', '58129843de69d1e2e424d6ba1635388b74962e12c117f3b38a7797104270fbe4'],
+  ['src/data/storyText.ts', '7a190e65924289eea772b0bdb19777feb6d1d4fc13353bbad8b21c7a1a008463'],
+  ['src/data/puzzles.ts', 'c4ca482a0ce52181afa1d6abb954cdceb3743b92385a20fc12b31dbd15e1b548'],
+  ['src/data/dialogues.ts', 'f22ed4ce00b2e2211a5d5a4ee2b49aa5f1f53f036fa5cc30f336c36031b026a3'],
+  ['src/core/store.ts', '239446278e6a541d2765b2c9e4929c3b69f26b37c64edd134c1cc0dac454d6b9'],
+];
+for (const [path, expected] of protectedFiles) assert.equal(hash(path), expected, `${path} must remain unchanged`);
+const registry = readFileSync('src/world/Asset.tsx', 'utf8');
+assert(registry.includes("'character-npc-male': props => <UploadedCharacter {...props} character=\"genericMan\" />,"));
+assert(registry.includes("'character-kerem': props => <UploadedCharacter {...props} character=\"kerem\" />,"));
+assert(registry.includes("'character-shah': ShahModel,"));
+const world = readFileSync('src/world/World.tsx', 'utf8');
+assert(world.includes('isIsfahanShah(game, objective.id) ?'));
+assert(world.includes('variant={asliVariant(objective.name)}'));
+assert(world.includes("<Asset id={game.character === 'asli' ? 'character-mother' : 'character-sofu'} walking={game.phase === 'explore'} />"));
+console.log(`PASS: original ${file.length}-byte Shah GLB; 3 embedded textures; one Isfahan-only binding; Aslı, Kerem, other NPC models, story, quests, rewards and saves unchanged.`);

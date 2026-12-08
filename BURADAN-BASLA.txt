@@ -1,0 +1,10 @@
+KEREM ILE ASLI - OYUN DOSYALARI
+
+OYUNU BASLAT.cmd: Guncel oyunu acar.
+Oyun/: Guncel tek proje, kaynak kod, bagimliliklar ve derleme.
+Kaynak-Surumler/: Gonderilen uc eski surumun tum dosyalari.
+Arsivler/: Gonderilen ZIP dosyalari ve duzenleme oncesi proje yedegi.
+Belgeler/: Tam oyun senaryosu ve inceleme raporlari.
+TASIMA-KONTROLU.json: 616 orijinal kaynak/varlik dosyasinin butunluk kontrolu.
+
+Eski surumleri degistirmeden saklayin. Yeni gelistirmeler Oyun klasorundedir.

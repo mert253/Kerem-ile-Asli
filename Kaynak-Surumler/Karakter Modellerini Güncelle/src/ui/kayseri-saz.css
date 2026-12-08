@@ -1,0 +1,9 @@
+.saz-strum { transform-origin: 215px 151px; animation: saz-pick .28s ease-out; }
+.saz-fret { animation: saz-slide .28s ease-out; }
+.saz-vibration { animation: saz-vibrate .08s ease-in-out 3; }
+@keyframes saz-pick { 25% { transform: rotate(var(--saz-stroke)); } 65% { transform: rotate(4deg); } }
+@keyframes saz-slide { 25%, 65% { transform: translateX(4px); } }
+@keyframes saz-vibrate { 25% { transform: translateY(1px); stroke-width: 1.7; } 75% { transform: translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) {
+  .saz-strum, .saz-fret, .saz-vibration { animation: none; }
+}

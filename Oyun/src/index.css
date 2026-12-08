@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: Georgia, 'Times New Roman', serif;
+  --color-bordo: #7a1f2b;
+  --color-bordo2: #4a0f19;
+  --color-parsomen: #f4e9d3;
+  --color-altin: #c8a24a;
+  --color-mavi: #2f5d8a;
+  --color-yesil: #3e7c4f;
+  --color-mor: #6b4c9a;
+  --color-murekkep: #1e1614;
+  --color-gece: #14101a;
+  --breakpoint-md: 50rem;
+  --animate-reveal: reveal 0.8s ease-out both;
+}
+
+@keyframes reveal {
+  from { transform: translateY(12px); }
+  to { transform: translateY(0); }
+}
+
+@layer base {
+  body {
+    /* Georgia's default old-style figures make "0" look like the letter "o" in HUD counters. */
+    font-feature-settings: 'lnum' 1;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+  button,
+  a,
+  input,
+  select,
+  [role='button'] {
+    transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+  /* Fallback keyboard focus ring for any control that has no explicit one. */
+  :focus-visible {
+    outline: 2px solid #e2bd6e;
+    outline-offset: 2px;
+  }
+}
+
+/* ---- Motion (150-250 ms). Everything below is switched off for reduced motion. ---- */
+@keyframes ui-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ui-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ui-panel-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes ui-panel-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px) scale(0.98); } }
+@keyframes ui-rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.ui-dialog-backdrop { animation: ui-fade-in 180ms ease-out both; }
+.ui-dialog-backdrop[data-leaving] { animation: ui-fade-out 160ms ease-in both; pointer-events: none; }
+.ui-dialog-panel { animation: ui-panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ui-dialog-backdrop[data-leaving] .ui-dialog-panel { animation: ui-panel-out 160ms ease-in both; }
+.ui-screen-in { animation: ui-fade-in 220ms ease-out both; }
+.ui-rise-in { animation: ui-rise-in 200ms ease-out both; }
+
+/* Button press feedback. */
+button:not(:disabled):active,
+[role='button']:active {
+  transform: scale(0.97);
+}
+
+/* Light (parchment) dialogs: the gold focus ring is invisible on cream, use the burgundy accent. */
+.dlg-light :focus-visible {
+  outline: 2px solid #7a1f2b;
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
+
+/* Dark surfaces (dark dialogs, results): burgundy rings vanish, use gold. */
+.dlg-dark :focus-visible {
+  outline: 2px solid #e2bd6e;
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  button:not(:disabled):active, [role='button']:active { transform: none; }
+}
+
+/* In-game "Hareketi azalt" setting (data attribute is set on the app root). */
+[data-reduced-motion='true'] *,
+[data-reduced-motion='true'] *::before,
+[data-reduced-motion='true'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+[data-reduced-motion='true'] button:not(:disabled):active,
+[data-reduced-motion='true'] [role='button']:active { transform: none; }

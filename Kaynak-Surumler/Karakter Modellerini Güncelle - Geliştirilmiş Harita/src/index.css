@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: Georgia, 'Times New Roman', serif;
+  --color-bordo: #7a1f2b;
+  --color-bordo2: #4a0f19;
+  --color-parsomen: #f4e9d3;
+  --color-altin: #c8a24a;
+  --color-mavi: #2f5d8a;
+  --color-yesil: #3e7c4f;
+  --color-mor: #6b4c9a;
+  --color-murekkep: #1e1614;
+  --color-gece: #14101a;
+  --breakpoint-md: 50rem;
+  --animate-reveal: reveal 0.8s ease-out both;
+}
+
+@keyframes reveal {
+  from { transform: translateY(12px); }
+  to { transform: translateY(0); }
+}

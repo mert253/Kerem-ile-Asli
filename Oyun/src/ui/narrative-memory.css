@@ -1,0 +1,15 @@
+@keyframes narrative-bubble-arrive {
+  from { opacity: .3; scale: .87; }
+  to { opacity: 1; scale: 1; }
+}
+.narrative-bubble { transform-box: fill-box; transform-origin: center; animation: narrative-bubble-arrive 350ms ease-out both; }
+@keyframes narrative-apple-fill {
+  0% { opacity: 0; transform: scale(.2); }
+  35% { opacity: .98; transform: scale(1); }
+  65% { opacity: .98; transform: scale(2.2); }
+  100% { opacity: 0; transform: scale(3.4); }
+}
+.narrative-apple-transition { pointer-events: none; animation: narrative-apple-fill 1.6s ease-in-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .narrative-memory *, .narrative-memory *::before, .narrative-memory *::after { animation: none !important; }
+}
